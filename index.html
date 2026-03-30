@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wörterbuch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #f4efe5;
+  --bg2:   #ece6d6;
+  --card:  #faf8f3;
+  --ink:   #1c1710;
+  --ink2:  #4b4035;
+  --ink3:  #8a7a68;
+  --bdr:   #d8cdb8;
+  --acc:   #2d6a4f;
+  --acc2:  #52b788;
+  --accbg: #d8f3dc;
+  --red:   #c0392b;
+  --yel:   #fff3b0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  background:var(--ink);color:var(--bg);
+  padding:.85rem 1.2rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+  position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,0,0,.22);
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.22rem;white-space:nowrap;flex-shrink:0}
+.logo em{color:#74c69d;font-style:normal}
+.sbx{flex:1;min-width:160px;max-width:460px;position:relative}
+.sbx svg{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none}
+#q{
+  width:100%;padding:.48rem .9rem .48rem 2rem;
+  border-radius:6px;border:1.5px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.1);color:var(--bg);
+  font-family:'DM Sans',sans-serif;font-size:.875rem;outline:none;
+  transition:border .18s,background .18s;
+}
+#q::placeholder{color:rgba(244,239,229,.4)}
+#q:focus{border-color:#74c69d;background:rgba(255,255,255,.16)}
+.hr{display:flex;align-items:center;gap:.6rem;margin-left:auto;flex-shrink:0}
+#rc{font-size:.72rem;color:#74c69d;font-family:'DM Mono',monospace;white-space:nowrap}
+.upbtn{
+  background:var(--acc2);color:#fff;border:none;border-radius:6px;
+  padding:.44rem .88rem;font-size:.82rem;font-family:'DM Sans',sans-serif;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;gap:.35rem;white-space:nowrap;
+  transition:background .15s,transform .1s;
+}
+.upbtn:hover{background:#40916c;transform:translateY(-1px)}
+#fi{display:none}
+
+/* ── TABS ── */
+#tabs{
+  background:var(--bg2);border-bottom:2px solid var(--bdr);
+  display:flex;overflow-x:auto;padding:0 1rem;
+  scrollbar-width:thin;scrollbar-color:var(--bdr) transparent;
+}
+.tab{
+  padding:.62rem .95rem;font-size:.81rem;font-weight:500;color:var(--ink2);
+  cursor:pointer;border-bottom:2.5px solid transparent;
+  white-space:nowrap;display:flex;align-items:center;gap:.4rem;
+  transition:color .15s,border-color .15s;user-select:none;flex-shrink:0;
+  position:relative;top:2px;
+}
+.tab:hover{color:var(--acc)}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.tn{background:var(--accbg);color:var(--acc);border-radius:20px;padding:.04rem .38rem;font-size:.67rem;font-family:'DM Mono',monospace}
+.tdel{
+  width:14px;height:14px;border-radius:50%;background:transparent;border:none;
+  color:var(--ink3);cursor:pointer;font-size:.7rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s,color .12s;padding:0;flex-shrink:0;
+}
+.tdel:hover{background:var(--red);color:#fff}
+
+/* ── MAIN ── */
+main{padding:1.1rem;max-width:1280px;margin:0 auto}
+
+/* ── EMPTY ── */
+#empty{
+  min-height:62vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1rem;text-align:center;
+}
+#empty h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--ink2)}
+#empty p{color:var(--ink3);font-size:.88rem;max-width:320px;line-height:1.7}
+#dz{
+  border:2px dashed var(--bdr);border-radius:12px;padding:1.6rem 2.8rem;
+  cursor:pointer;transition:border-color .2s,background .2s;margin-top:.4rem;
+}
+#dz:hover{border-color:var(--acc2);background:var(--accbg)}
+#dz p{color:var(--ink3);font-size:.88rem}
+#dz strong{color:var(--acc)}
+
+/* ── SECTION (search mode) ── */
+.sec{margin-bottom:1.4rem}
+.sec-hd{
+  font-family:'Playfair Display',serif;font-size:.98rem;color:var(--ink2);
+  margin-bottom:.45rem;padding-bottom:.28rem;border-bottom:1px solid var(--bdr);
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.sec-hd span{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--ink3)}
+
+/* ── PANEL (browse mode) ── */
+.ph{display:flex;align-items:baseline;gap:.8rem;margin-bottom:.85rem;flex-wrap:wrap}
+.pt{font-family:'Playfair Display',serif;font-size:1.18rem}
+.ps{font-size:.74rem;color:var(--ink3);font-family:'DM Mono',monospace}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border-radius:9px;border:1.5px solid var(--bdr);background:var(--card);box-shadow:0 2px 9px rgba(28,23,16,.07)}
+table{width:100%;border-collapse:collapse;font-size:.84rem;line-height:1.45}
+thead tr{background:var(--ink)}
+th{padding:.58rem .82rem;text-align:left;color:var(--bg);font-family:'DM Mono',monospace;font-size:.67rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+th.de{color:#74c69d}  th.en{color:#aaa}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg2)}
+tbody tr.hi{display:none}
+td{padding:.52rem .82rem;vertical-align:top}
+td.de{font-family:'DM Mono',monospace;color:var(--ink)}
+td.en{color:var(--ink2)}
+td.nt{color:var(--ink3);font-size:.77rem;font-style:italic}
+td.nm{color:var(--ink3);font-size:.73rem;font-family:'DM Mono',monospace}
+mark{background:var(--yel);color:var(--ink);border-radius:2px;padding:0 1px}
+
+/* ── SPEAK ── */
+.sp{
+  background:none;border:1.5px solid var(--bdr);border-radius:4px;
+  color:var(--ink3);cursor:pointer;padding:2px 5px;font-size:.7rem;
+  display:inline-flex;align-items:center;gap:.2rem;
+  vertical-align:middle;margin-left:4px;transition:all .14s;flex-shrink:0;
+}
+.sp:hover{background:var(--accbg);border-color:var(--acc2);color:var(--acc)}
+.sp.on{background:var(--accbg);border-color:var(--acc2);color:var(--acc2);animation:pu .55s ease infinite alternate}
+@keyframes pu{from{opacity:.5}to{opacity:1}}
+.nm0{text-align:center;padding:2.5rem;color:var(--ink3);font-size:.88rem}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+
+@media(max-width:560px){
+  header{padding:.7rem .85rem}
+  .sbx{min-width:0;flex-basis:100%;order:3}
+  .hr{margin-left:0}
+  main{padding:.8rem}
+  th,td{padding:.42rem .55rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Wörter<em>buch</em></div>
+  <div class="sbx">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="q" type="search" placeholder="Search German, English, word type…" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="hr">
+    <span id="rc"></span>
+    <button class="upbtn" id="upbtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Add CSV
+    </button>
+    <input id="fi" type="file" accept=".csv" multiple>
+  </div>
+</header>
+
+<div id="tabs"></div>
+<main id="main"></main>
+
+<script>
+/* ─── STATE ──────────────────────────────────────────────────────────── */
+const DB    = {};   /* filename → { headers[], rows[][], cols[{label,cls}] } */
+const ORDER = [];   /* tab order */
+let ACTIVE  = null;
+let QUERY   = '';
+
+/* ─── PERSIST ───────────────────────────────────────────────────────── */
+function save() {
+  try {
+    localStorage.setItem('wb2_db',    JSON.stringify(DB));
+    localStorage.setItem('wb2_order', JSON.stringify(ORDER));
+    localStorage.setItem('wb2_act',   ACTIVE||'');
+  } catch(e){}
+}
+function restore() {
+  try {
+    const db = localStorage.getItem('wb2_db');
+    const or = localStorage.getItem('wb2_order');
+    const ac = localStorage.getItem('wb2_act');
+    if (db) Object.assign(DB, JSON.parse(db));
+    if (or) JSON.parse(or).forEach(x=>{ if(DB[x]&&!ORDER.includes(x)) ORDER.push(x); });
+    if (ac && DB[ac]) ACTIVE = ac;
+  } catch(e){}
+}
+
+/* ─── CSV ────────────────────────────────────────────────────────────── */
+function parseCSV(txt) {
+  const lines = txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  if (lines.length < 2) return null;
+  function split(l) {
+    const out=[]; let cur='', q=false;
+    for (let i=0;i<l.length;i++) {
+      const c=l[i];
+      if (c==='"') { q=!q; continue; }
+      if (c===','&&!q) { out.push(cur.trim()); cur=''; continue; }
+      cur+=c;
+    }
+    out.push(cur.trim()); return out;
+  }
+  const headers = split(lines[0]);
+  const rows    = lines.slice(1).map(split).filter(r=>r.some(c=>c));
+  return { headers, rows };
+}
+
+/* ─── COLUMN CLASSIFICATION ──────────────────────────────────────────── */
+/*
+  cls values:
+    'num'   → row numbers, skip speaker
+    'en'    → English meaning, no speaker
+    'note'  → notes/context, no speaker
+    'de'    → German word/form → GETS speaker button
+*/
+function colCls(h) {
+  const l = h.toLowerCase().trim();
+  if (/^#$|^nr$|^num$|^rule$/.test(l))                         return 'num';
+  if (/english|meaning|translation/.test(l))                    return 'en';
+  if (/\bnotes?\b|key notes|core meaning|context|typical|word order effect|irregular|hilfsverb/.test(l)) return 'note';
+  if (/^type$/.test(l))                                         return 'note';
+  /* everything remaining is treated as German / speakable */
+  return 'de';
+}
+
+/* ─── FILE LABEL ─────────────────────────────────────────────────────── */
+function label(fn) {
+  return fn.replace(/\.[^.]+$/,'')
+    .replace(/^\d+[a-z]?[\s_]*/i,'')
+    .replace(/_/g,' ')
+    .replace(/\bgerman\b/gi,'')
+    .trim()
+    .replace(/\b./g,c=>c.toUpperCase());
+}
+
+/* ─── REGISTER ───────────────────────────────────────────────────────── */
+function register(fn, parsed) {
+  const { headers, rows } = parsed;
+  const cols = headers.map(h=>({ label:h, cls:colCls(h) }));
+  DB[fn] = { headers, rows, cols };
+  if (!ORDER.includes(fn)) ORDER.push(fn);
+  ACTIVE = fn;
+  save();
+}
+
+/* ─── TTS ─────────────────────────────────────────────────────────────── */
+let curBtn = null;
+if ('speechSynthesis' in window) {
+  speechSynthesis.getVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined)
+    speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices();
+}
+function speak(text, btn) {
+  if (!('speechSynthesis' in window)) return;
+  if (curBtn === btn) {
+    speechSynthesis.cancel(); btn.classList.remove('on'); curBtn=null; return;
+  }
+  if (curBtn) { speechSynthesis.cancel(); curBtn.classList.remove('on'); curBtn=null; }
+  const clean = text.replace(/^(der|die|das|ein|eine)\s+/i,'').trim();
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang='de-DE'; u.rate=0.88; u.pitch=1;
+  const vv = speechSynthesis.getVoices();
+  const v  = vv.find(x=>x.lang==='de-DE'&&x.name.includes('Microsoft'))
+          || vv.find(x=>x.lang==='de-DE'&&x.name.includes('Google'))
+          || vv.find(x=>x.lang==='de-DE')
+          || vv.find(x=>x.lang.startsWith('de'));
+  if (v) u.voice=v;
+  curBtn=btn; btn.classList.add('on');
+  u.onend=u.onerror=()=>{ btn.classList.remove('on'); if(curBtn===btn)curBtn=null; };
+  speechSynthesis.speak(u);
+}
+
+/* ─── HELPERS ────────────────────────────────────────────────────────── */
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function hilite(text, q) {
+  if (!q||!text) return esc(text);
+  const re = new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return esc(text).replace(re,'<mark>$1</mark>');
+}
+
+function spkBtn(val) {
+  if (!val||!val.trim()) return '';
+  return `<button class="sp" data-t="${esc(val)}" title="Play">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+  </button>`;
+}
+
+/* ─── BUILD TABLE HTML ───────────────────────────────────────────────── */
+function buildTable(fn, q) {
+  const { rows, cols } = DB[fn];
+  const lq = q.toLowerCase();
+
+  const thead = '<thead><tr>'
+    + cols.map(c=>`<th class="${c.cls==='de'?'de':c.cls==='en'?'en':''}">${esc(c.label)}</th>`).join('')
+    + '</tr></thead>';
+
+  let vis=0;
+  const tbody = '<tbody>'
+    + rows.map(row=>{
+        const show = !lq || row.some(c=>(c||'').toLowerCase().includes(lq));
+        if (!show) return `<tr class="hi">${cols.map((_,i)=>`<td>${esc(row[i]||'')}</td>`).join('')}</tr>`;
+        vis++;
+        const tds = cols.map((c,i)=>{
+          const val = row[i]||'';
+          const btn = c.cls==='de' ? spkBtn(val) : '';
+          const cls = c.cls==='de'?'de':c.cls==='en'?'en':c.cls==='note'?'nt':c.cls==='num'?'nm':'';
+          return `<td class="${cls}">${hilite(val,q)}${btn}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('')
+    + '</tbody>';
+
+  return { html:'<table>'+thead+tbody+'</table>', vis, total:rows.length };
+}
+
+/* ─── RENDER ─────────────────────────────────────────────────────────── */
+function render() {
+  renderTabs();
+  renderMain();
+}
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = ORDER.map(fn=>
+    `<div class="tab${ACTIVE===fn?' on':''}" data-fn="${esc(fn)}">
+      <span class="tname">${esc(label(fn))}</span>
+      <span class="tn">${DB[fn].rows.length}</span>
+      <button class="tdel" data-fn="${esc(fn)}" title="Remove">✕</button>
+    </div>`
+  ).join('');
+}
+
+function renderMain() {
+  const el  = document.getElementById('main');
+  const rce = document.getElementById('rc');
+
+  /* No files loaded */
+  if (!ORDER.length) {
+    el.innerHTML=`<div id="empty">
+      <div style="font-size:3rem;opacity:.28">📖</div>
+      <h2>Kein Wörterbuch geladen</h2>
+      <p>Upload your German vocabulary CSV files. They're saved in the browser — no re-upload after refresh.</p>
+      <div id="dz"><p>Drop CSV files here or <strong>click to browse</strong></p></div>
+    </div>`;
+    document.getElementById('dz').onclick=()=>document.getElementById('fi').click();
+    rce.textContent='';
+    return;
+  }
+
+  /* ── SEARCH MODE: show all matching files ── */
+  if (QUERY) {
+    let html='', total=0;
+    ORDER.forEach(fn=>{
+      const { html:tbl, vis } = buildTable(fn, QUERY);
+      if (!vis) return;
+      total+=vis;
+      html+=`<div class="sec">
+        <div class="sec-hd">${esc(label(fn))}<span>${vis} match${vis!==1?'es':''}</span></div>
+        <div class="tw">${tbl}</div>
+      </div>`;
+    });
+    el.innerHTML = html||'<div class="nm0">No matches found in any file.</div>';
+    rce.textContent = total?`${total} results`:'';
+    return;
+  }
+
+  rce.textContent='';
+
+  /* ── BROWSE MODE: show active tab ── */
+  if (!ACTIVE||!DB[ACTIVE]) { ACTIVE=ORDER[0]; save(); }
+  const fn = ACTIVE;
+  const { html:tbl, total } = buildTable(fn,'');
+  el.innerHTML=`<div>
+    <div class="ph">
+      <div class="pt">${esc(label(fn))}</div>
+      <div class="ps">${esc(fn)} · ${total} entries</div>
+    </div>
+    <div class="tw">${tbl}</div>
+  </div>`;
+}
+
+/* ─── EVENT DELEGATION ───────────────────────────────────────────────── */
+/* Tab clicks */
+document.getElementById('tabs').addEventListener('click', e=>{
+  /* Delete button */
+  const del = e.target.closest('.tdel');
+  if (del) {
+    e.stopPropagation();
+    const fn = del.dataset.fn;
+    delete DB[fn];
+    ORDER.splice(ORDER.indexOf(fn),1);
+    if (ACTIVE===fn) ACTIVE=ORDER[0]||null;
+    save(); render(); return;
+  }
+  /* Tab label click → switch */
+  const tab = e.target.closest('.tab');
+  if (tab && tab.dataset.fn) {
+    ACTIVE = tab.dataset.fn;
+    document.getElementById('q').value='';
+    QUERY='';
+    save(); render();
+  }
+});
+
+/* Speak buttons (delegated from main) */
+document.getElementById('main').addEventListener('click', e=>{
+  const btn = e.target.closest('.sp');
+  if (btn) { e.stopPropagation(); speak(btn.dataset.t, btn); }
+});
+
+/* Search */
+let qt;
+document.getElementById('q').addEventListener('input', e=>{
+  clearTimeout(qt);
+  qt=setTimeout(()=>{ QUERY=e.target.value.trim(); render(); },180);
+});
+
+/* Upload */
+document.getElementById('upbtn').onclick=()=>document.getElementById('fi').click();
+document.getElementById('fi').addEventListener('change', e=>{
+  loadFiles(e.target.files); e.target.value='';
+});
+
+/* Drag & drop */
+document.addEventListener('dragover', e=>e.preventDefault());
+document.addEventListener('drop', e=>{
+  e.preventDefault(); loadFiles(e.dataTransfer.files);
+});
+
+/* ─── FILE LOADER ────────────────────────────────────────────────────── */
+function loadFiles(list) {
+  Array.from(list).forEach(file=>{
+    if (!file.name.toLowerCase().endsWith('.csv')) return;
+    const r=new FileReader();
+    r.onload=e=>{
+      const p=parseCSV(e.target.result);
+      if (p&&p.headers.length) { register(file.name,p); render(); }
+    };
+    r.readAsText(file);
+  });
+}
+
+/* ─── INIT ───────────────────────────────────────────────────────────── */
+restore();
+if (!ACTIVE&&ORDER.length) ACTIVE=ORDER[0];
+render();
+</script>
+</body>
+</html>
